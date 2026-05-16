@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>DeepDoom — Orderflow Intelligence</title>
+  <link rel="stylesheet" href="css/style.css"/>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Rajdhani:wght@400;600;700&family=Orbitron:wght@700;900&display=swap" rel="stylesheet"/>
+</head>
+<body>
+  <canvas id="bgCanvas"></canvas>
+
+  <!-- NAV -->
+  <nav class="nav">
+    <div class="nav-logo"><span class="ld">DEEP</span><span class="lp">DOOM</span><span class="lb">ORDERFLOW</span></div>
+    <div class="nav-center" id="navPrice">—</div>
+    <div class="nav-right">
+      <span class="conn-dot" id="connDot"></span>
+      <span class="conn-txt" id="connTxt">Disconnected</span>
+      <button class="btn-setup" id="btnSetup">⚙ Setup</button>
+    </div>
+  </nav>
+
+  <!-- TICKER -->
+  <div class="ticker-bar"><div class="ticker-inner" id="tickerInner"></div></div>
+
+  <!-- SYMBOL BAR -->
+  <div class="sym-bar">
+    <div class="market-tabs" id="marketTabs"></div>
+    <div class="sym-btns" id="symBtns"></div>
+    <div class="tf-btns">
+      <button class="tf active" data-tf="60">1m</button>
+      <button class="tf" data-tf="180">3m</button>
+      <button class="tf" data-tf="300">5m</button>
+      <button class="tf" data-tf="900">15m</button>
+      <button class="tf" data-tf="1800">30m</button>
+    </div>
+  </div>
+
+  <!-- MAIN LAYOUT -->
+  <div class="layout">
+
+    <!-- CHART AREA -->
+    <div class="chart-area">
+      <div class="chart-wrap">
+        <canvas id="mainChart"></canvas>
+        <div class="vp-sidebar" id="vpSidebar"></div>
+        <div class="price-axis" id="priceAxis"></div>
+      </div>
+      <div class="fp-bar" id="fpBar"></div>
+    </div>
+
+    <!-- RIGHT PANEL -->
+    <div class="right-panel">
+
+      <!-- SIGNAL CARD -->
+      <div class="card signal-card" id="signalCard">
+        <div class="card-hdr">⚡ LIVE SIGNAL</div>
+        <div class="sig-dir" id="sigDir">SCANNING</div>
+        <div class="sig-score-row">
+          <div class="sig-bars" id="sigBars"></div>
+          <span class="sig-num" id="sigNum">0/6</span>
+        </div>
+        <div class="sig-tags" id="sigTags"></div>
+        <div class="sig-price" id="sigPrice"></div>
+      </div>
+
+      <!-- DASHBOARD TABLE -->
+      <div class="card">
+        <div class="card-hdr">SCALP DASHBOARD</div>
+        <div id="dashTable"></div>
+      </div>
+
+      <!-- DOM DEPTH -->
+      <div class="card dom-card">
+        <div class="card-hdr">ORDER BOOK <span id="domSpread" class="dom-spread"></span></div>
+        <div id="domAsks" class="dom-asks"></div>
+        <div class="dom-mid" id="domMid">—</div>
+        <div id="domBids" class="dom-bids"></div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- BOTTOM ROW -->
+  <div class="bottom-row">
+    <div class="bcard">
+      <div class="bcard-hdr">📊 VOLUME DELTA <span id="volDeltaVal"></span></div>
+      <canvas id="volCanvas" height="100"></canvas>
+    </div>
+    <div class="bcard">
+      <div class="bcard-hdr">🧊 ICEBERG DETECTOR</div>
+      <div id="iceList" class="log-list"></div>
+    </div>
+    <div class="bcard">
+      <div class="bcard-hdr">🎯 STOP RUN LOG</div>
+      <div id="srList" class="log-list"></div>
+    </div>
+    <div class="bcard">
+      <div class="bcard-hdr">🌡 MARKET REGIME</div>
+      <div class="regime-wrap">
+        <div id="regimeGauges" class="gauges"></div>
+        <div class="regime-info">
+          <div class="regime-lbl" id="regimeLbl">—</div>
+          <div class="regime-sub" id="regimeSub"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SETUP MODAL -->
+  <div class="modal-bg" id="modalBg">
+    <div class="modal">
+      <div class="modal-hdr">
+        <span>⚙ API KEY SETUP</span>
+        <button id="modalClose">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-desc">Enter your free <strong>Twelve Data</strong> API key for Gold &amp; Forex real-time data.<br>
+        Get one free at <a href="https://twelvedata.com" target="_blank">twelvedata.com</a> — no credit card needed.</p>
+
+        <label class="field-lbl">Twelve Data API Key</label>
+        <div class="field-row">
+          <input id="tdKey" class="field-input" type="text" placeholder="your_api_key_here"/>
+          <button class="btn-save" id="saveTdKey">Save</button>
+        </div>
+
+        <div class="modal-status" id="tdStatus"></div>
+
+        <div class="info-box">
+          <div class="info-title">📡 Data Sources Active</div>
+          <div class="info-row"><span class="dot-bull">●</span> Binance WebSocket — BTC, ETH, SOL, BNB (FREE, no key)</div>
+          <div class="info-row"><span id="tdDot" class="dot-bear">●</span> Twelve Data WebSocket — XAU/USD, EUR/USD, GBP/USD, USD/JPY (needs key)</div>
+          <div class="info-row"><span class="dot-bull">●</span> Finnhub WebSocket — Forex backup (FREE, no key)</div>
+        </div>
+
+        <div class="info-box">
+          <div class="info-title">🚀 GitHub Pages Deployment</div>
+          <pre class="code">git init
+git add .
+git commit -m "DeepDoom Orderflow App"
+git remote add origin https://github.com/YOUR_USER/deepdoom.git
+git push -u origin main
+# Settings → Pages → Deploy from main branch → /root</pre>
+        </div>
+
+        <div class="info-box">
+          <div class="info-title">📋 Free Tier Limits</div>
+          <div class="info-row">Twelve Data: 800 API calls/day, 8 WebSocket symbols</div>
+          <div class="info-row">Binance: Unlimited real-time ticks (crypto)</div>
+          <div class="info-row">Finnhub: 60 calls/minute (forex backup)</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/feeds.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/chart.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
